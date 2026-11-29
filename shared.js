@@ -3,20 +3,49 @@
  const urls=['https://icecast.projects.cavi.au.dk/lydsata','https://icecast.projects.cavi.au.dk/lydsatb','https://icecast.projects.cavi.au.dk/lydsatc'];
  const notify=()=>document.querySelectorAll('iframe').forEach(f=>f.contentWindow.renderSharedState?.());
  const players=urls.map((url,i)=>{
-  const audio=document.createElement('audio');audio.preload='none';audio.id='shared-audio-'+i;document.body.appendChild(audio);
-  return {audio,url,active:false,generation:0,state:'stopped'};
+  const audio=document.createElement('audio');audio.preload='none';audio.crossOrigin='anonymous';audio.setAttribute('playsinline','');audio.id='shared-audio-'+i;document.body.appendChild(audio);
+  return {audio,url,volume:1,gain:null,source:null,active:false,generation:0,state:'stopped'};
  });
+ let audioContext=null;
+ function prepareAudio() {
+  if(!audioContext){
+   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+   if(AudioContextClass){
+    audioContext=new AudioContextClass();
+    players.forEach(p=>{
+     p.source=audioContext.createMediaElementSource(p.audio);
+     p.gain=audioContext.createGain();
+     p.gain.gain.value=p.volume;
+     p.source.connect(p.gain);p.gain.connect(audioContext.destination);
+    });
+   }
+  }
+  // Called directly during a tap, so Safari can unlock the audio context.
+  if(audioContext && audioContext.state!=='running') audioContext.resume().catch(()=>{});
+ }
+ function applyVolume(p,value){
+  if(!Number.isFinite(value))return;
+  p.volume=Math.max(0,Math.min(1,value));
+  if(p.gain){
+   const param=p.gain.gain, now=audioContext.currentTime;
+   param.cancelScheduledValues(now);
+   param.setValueAtTime(param.value,now);
+   param.linearRampToValueAtTime(p.volume,now+.02);
+  }else if(!(window.AudioContext||window.webkitAudioContext)){
+   p.audio.volume=p.volume;
+  }
+ }
  function stop(i){const p=players[i];p.active=false;p.state='stopped';p.generation++;p.audio.pause();p.audio.removeAttribute('src');p.audio.load();notify();}
- function start(i){const p=players[i];if(p.active)return;const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;p.audio.src=p.url;p.audio.load();notify();p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});}
+ function start(i){const p=players[i];if(p.active)return;prepareAudio();const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;p.audio.src=p.url;p.audio.load();notify();p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});}
  const mixer=window.soundMixer={players,lastSelected:0,
   toggle(i){players[i].active?stop(i):start(i);},stop,
   stopAll(){players.forEach((p,i)=>{if(p.active)stop(i);});},
   toggleAll(){if(players.some(p=>p.active))this.stopAll();else players.forEach((p,i)=>start(i));},
-  setVolume(i,value){players[i].audio.volume=Math.max(0,Math.min(1,value));notify();},
+  setVolume(i,value){applyVolume(players[i],value);notify();},
   setBalance(weights){
    // Each weight is the distance from the opposite edge, scaled to 0..1.
    // Only the vertex reaches full volume; the centre gives one third each.
-   players.forEach((p,i)=>p.audio.volume=Math.max(0,Math.min(1,weights[i])));
+   players.forEach((p,i)=>applyVolume(p,weights[i]));
    notify();
   }
  };
@@ -25,6 +54,6 @@
   p.audio.addEventListener('waiting',()=>{if(p.active){p.state='buffering';notify();}});
   p.audio.addEventListener('error',()=>{if(p.active)stop(i);});
   p.audio.addEventListener('ended',()=>{if(p.active)stop(i);});
-  p.audio.addEventListener('volumechange',notify);
+
  });
 })();

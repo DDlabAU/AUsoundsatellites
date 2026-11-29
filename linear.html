@@ -267,11 +267,11 @@
         const player=shared.players[i];
         button.setAttribute('aria-pressed',String(player.active));
         button.querySelector('.stream-action').textContent=player.active?'Tap again to stop ■':'Listen to stream →';
-        showVolume(button,player.audio.volume);
+        showVolume(button,player.volume);
       });
       const start=document.getElementById('start-mix');
       if(start) start.textContent=active.length?'Stop mix':'Start mix';
-      const volumes=shared.players.map(p=>p.audio.volume), total=volumes.reduce((a,b)=>a+b,0);
+      const volumes=shared.players.map(p=>p.volume), total=volumes.reduce((a,b)=>a+b,0);
       const weights=total?volumes.map(v=>v/total):[1/3,1/3,1/3];
       if(document.getElementById('mix-dot')) {
         const point={x:400*weights[0]+130*weights[1]+670*weights[2],y:110*weights[0]+578*(weights[1]+weights[2])};
