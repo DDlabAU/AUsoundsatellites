@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aarhus University Sound Satellites</title><style>html,body{margin:0;width:100%;height:100%;background:#192d29}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}iframe[hidden]{display:none}audio{display:none}</style></head><body>
+<script src="shared.js"></script>
+<iframe id="linear" title="Linear sound mixer" src="linear.html" allow="autoplay; fullscreen"></iframe>
+<iframe id="triangle" title="Two-dimensional sound mixer" src="triangle.html" allow="autoplay; fullscreen" hidden></iframe>
+<script>
+let currentView='linear';
+window.switchMixer=function(){
+ const previous=document.getElementById(currentView);
+ const position=previous.contentDocument.querySelector('body > .mixing-switch')?.getBoundingClientRect();
+ currentView=currentView==='linear'?'triangle':'linear';
+ previous.hidden=true;
+ const next=document.getElementById(currentView);next.hidden=false;
+ next.contentWindow.renderSharedState?.();
+ if(position) window.sharedSwitchY=position.top+position.height/2;
+ next.contentWindow.focus();
+ next.contentDocument.querySelector('body > .mixing-switch')?.focus({preventScroll:true});
+ history.replaceState(null,'','#'+currentView);
+};
+for(const frame of document.querySelectorAll('iframe')) frame.addEventListener('load',()=>frame.contentWindow.renderSharedState?.());
+</script></body></html>
