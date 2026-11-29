@@ -1,0 +1,63 @@
+/* Phone and portrait-tablet layouts only; desktop rules remain untouched. */
+@media (max-width: 900px) {
+  html { -webkit-text-size-adjust:100%; }
+  body { padding-bottom:calc(86px + env(safe-area-inset-bottom)); }
+  .wrap { width:100%; padding:0 20px; }
+  .intro { padding:26px 0 24px; gap:18px; }
+  .intro h1 { font-size:clamp(27px,6.5vw,40px); white-space:normal; line-height:1.12; }
+  .intro .description, main > .description { font-size:20px; line-height:1.45; }
+  header { flex-wrap:wrap; gap:12px; padding:16px 0; }
+  .header-actions { gap:12px; justify-content:flex-start; }
+  header a { font-size:14px; }
+  .brand { font-size:12px; }
+  .outage-notice { position:relative; margin:12px 0; text-align:left; font-size:14px; }
+  body > .outage-notice { margin:12px 20px; }
+  body > .mixing-switch { top:auto!important; bottom:calc(16px + env(safe-area-inset-bottom)); right:20px; transform:none; min-height:52px; padding:14px 22px; font-size:17px; background:rgba(25,45,41,.92); }
+  .streams { grid-template-columns:1fr; max-width:560px; gap:32px; margin:0 auto; }
+  .stream-shell .triangle-face { width:min(72%,230px); }
+  .stream-shell .triangle-face h2 { font-size:clamp(14px,4.3vw,18px); }
+  .stream-volume { top:16px; right:8px; width:64px; }
+  .stream-volume input { width:48px; height:150px; }
+  .volume-label { font-size:14px; }
+  .stream-volume input::-webkit-slider-thumb { width:38px; height:28px; margin-left:-16px; }
+  .stream-volume input::-moz-range-thumb { width:38px; height:28px; }
+  .stream-shell .stream p { font-size:18px; line-height:1.5; }
+  .stream-shell .stream-top { font-size:12px; }
+  .stream-shell .stream-action { font-size:14px; }
+  .player { grid-template-columns:1fr; padding:22px; }
+  .notes { grid-template-columns:1fr; gap:12px; }
+  footer { flex-wrap:wrap; gap:12px; }
+
+  /* Put the interactive triangle before the longer descriptions. */
+  .mixer-layout { display:flex; flex-direction:column; gap:24px; }
+  .mixer-sidebar { display:contents; }
+  .mixer-instructions { order:0; font-size:16px!important; line-height:1.5; margin:0!important; }
+  .mixer-right { order:1; position:relative; top:auto; width:100%; max-width:640px; margin:0 auto; padding:0; }
+  .mixer-stage { width:100%; max-width:none; margin:96px auto 70px; aspect-ratio:800/680; }
+  .mixer-stage .mix-actions { top:-96px; padding:0; gap:12px; }
+  .mixer-stage .mix-actions button { flex:1; min-height:52px; padding:12px; font-size:18px; }
+  .mixer-stage .stream-shell { width:clamp(88px,25vw,120px); }
+  .mixer-stage .stream-shell .triangle-face { width:100%; }
+  .mixer-stage .triangle-face h2 { font-size:12px; white-space:normal; width:65%; left:2%; line-height:1.15; }
+  .mixer-stage .availability { font-size:12px; padding:4px 6px; white-space:nowrap; }
+  .mixer-stage .stream-volume { width:auto; margin-top:4px; padding:4px; }
+  .mixer-stage .volume-label { font-size:14px; gap:4px; }
+  .mixer-stage .volume-label label { display:none; }
+  .mix-dot { r:44px; stroke-width:5px; }
+  .mix-descriptions { order:2; gap:28px; margin:0; }
+  .mix-descriptions h2 { font-size:19px; }
+  .mix-descriptions p { font-size:18px; line-height:1.5; }
+  .mixer-sidebar > #availability-note { order:3; }
+  .mixer-sidebar > .notes { order:4; margin:0; }
+  .mixer-sidebar .notes p { font-size:14px; }
+  .mixer-sidebar > header { order:5; width:100%; }
+  .mixer-sidebar > #fullscreen-message { order:6; }
+}
+@media (max-width:360px) {
+  .wrap { padding:0 14px; }
+  .stream-volume input { height:120px; }
+  .mixer-stage .triangle-face h2 { font-size:11px; }
+}
+@media (min-width:600px) and (max-width:900px) {
+  .mix-dot { r:28px; }
+}
