@@ -14,11 +14,9 @@
   toggleAll(){if(players.some(p=>p.active))this.stopAll();else players.forEach((p,i)=>start(i));},
   setVolume(i,value){players[i].audio.volume=Math.max(0,Math.min(1,value));notify();},
   setBalance(weights){
-   // Position describes ratios; preserve the loudest level from the linear mixer.
-   const peak=Math.max(...players.map(p=>p.audio.volume))||1;
-   const maxWeight=Math.max(...weights);
-   if(maxWeight<=0)return;
-   players.forEach((p,i)=>p.audio.volume=Math.max(0,Math.min(1,peak*weights[i]/maxWeight)));
+   // Each weight is the distance from the opposite edge, scaled to 0..1.
+   // Only the vertex reaches full volume; the centre gives one third each.
+   players.forEach((p,i)=>p.audio.volume=Math.max(0,Math.min(1,weights[i])));
    notify();
   }
  };
