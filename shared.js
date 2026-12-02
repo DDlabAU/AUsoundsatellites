@@ -10,7 +10,7 @@
  // iPhone reports 1 even after assigning another value.
  const probe=players[0].audio;
  probe.volume=.5;
- const needsGain=Math.abs(probe.volume-.5)>.01;
+ const needsGain=Math.abs(probe.volume-.5)>.01 || new URLSearchParams(location.search).get('audio')==='pcm';
  probe.volume=1;
  let audioContext=null;
  function prepareAudio() {
@@ -20,10 +20,9 @@
    if(AudioContextClass){
     audioContext=new AudioContextClass();
     players.forEach(p=>{
-     p.source=audioContext.createMediaElementSource(p.audio);
      p.gain=audioContext.createGain();
      p.gain.gain.value=p.volume;
-     p.source.connect(p.gain);p.gain.connect(audioContext.destination);
+     p.gain.connect(audioContext.destination);
     });
    }
   }
@@ -42,20 +41,36 @@
    p.audio.volume=p.volume;
   }
  }
- function stop(i){const p=players[i];p.active=false;p.state='stopped';p.generation++;p.audio.pause();p.audio.removeAttribute('src');p.audio.load();notify();}
- function start(i){const p=players[i];if(p.active)return;prepareAudio();const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;if(!needsGain)p.audio.volume=p.volume;p.audio.src=p.url;p.audio.load();notify();p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});}
+ function stop(i){const p=players[i];p.active=false;p.state='stopped';p.generation++;p.pcm?.stop();p.pcm=null;p.audio.pause();p.audio.removeAttribute('src');p.audio.load();notify();}
+ function start(i){
+  const p=players[i];if(p.active)return;
+  try{prepareAudio();}catch{p.state='unavailable';notify();return;}
+  const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;notify();
+  if(needsGain){
+   if(!audioContext||!window.SatellitePCMStream){stop(i);return;}
+   p.pcm=new window.SatellitePCMStream(audioContext,p.gain,p.url,
+    ()=>{if(p.active&&p.generation===generation){p.state='playing';notify();}},
+    ()=>{if(p.active&&p.generation===generation)stop(i);});
+   p.pcm.play();
+  }else{
+   p.audio.volume=p.volume;p.audio.src=p.url;p.audio.load();
+   p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});
+  }
+ }
  const mixer=window.soundMixer={players,lastSelected:0,
   toggle(i){players[i].active?stop(i):start(i);},stop,
   stopAll(){players.forEach((p,i)=>{if(p.active)stop(i);});},
   toggleAll(){if(players.some(p=>p.active))this.stopAll();else players.forEach((p,i)=>start(i));},
-  setVolume(i,value){applyVolume(players[i],value);notify();},
+  setVolume(i,value){if(audioContext)prepareAudio();applyVolume(players[i],value);notify();},
   setBalance(weights){
+   if(audioContext)prepareAudio();
    // Each weight is the distance from the opposite edge, scaled to 0..1.
    // Only the vertex reaches full volume; the centre gives one third each.
    players.forEach((p,i)=>applyVolume(p,weights[i]));
    notify();
   }
  };
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audioContext&&players.some(p=>p.active))prepareAudio();});
  players.forEach((p,i)=>{
   p.audio.addEventListener('playing',()=>{if(p.active){p.state='playing';notify();}});
   p.audio.addEventListener('waiting',()=>{if(p.active){p.state='buffering';notify();}});
