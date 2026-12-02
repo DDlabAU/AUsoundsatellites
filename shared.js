@@ -6,11 +6,14 @@
   const audio=document.createElement('audio');audio.preload='none';audio.crossOrigin='anonymous';audio.setAttribute('playsinline','');audio.id='shared-audio-'+i;document.body.appendChild(audio);
   return {audio,url,volume:1,gain:null,source:null,active:false,generation:0,state:'stopped'};
  });
- // Prefer the browser's proven native volume control wherever it works.
- // iPhone reports 1 even after assigning another value.
+ // iOS may echo a volume assignment synchronously, then revert it in a queued
+ // task. A write/read probe alone cannot establish audible volume support.
+ // Include iPadOS desktop-style identification without affecting desktop Macs.
+ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
  const probe=players[0].audio;
  probe.volume=.5;
- const needsGain=Math.abs(probe.volume-.5)>.01 || new URLSearchParams(location.search).get('audio')==='pcm';
+ const needsGain=isIOS || Math.abs(probe.volume-.5)>.01 || new URLSearchParams(location.search).get('audio')==='pcm';
  probe.volume=1;
  let audioContext=null;
  function prepareAudio() {
