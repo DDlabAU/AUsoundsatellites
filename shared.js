@@ -6,8 +6,15 @@
   const audio=document.createElement('audio');audio.preload='none';audio.crossOrigin='anonymous';audio.setAttribute('playsinline','');audio.id='shared-audio-'+i;document.body.appendChild(audio);
   return {audio,url,volume:1,gain:null,source:null,active:false,generation:0,state:'stopped'};
  });
+ // Prefer the browser's proven native volume control wherever it works.
+ // iPhone reports 1 even after assigning another value.
+ const probe=players[0].audio;
+ probe.volume=.5;
+ const needsGain=Math.abs(probe.volume-.5)>.01;
+ probe.volume=1;
  let audioContext=null;
  function prepareAudio() {
+  if(!needsGain)return;
   if(!audioContext){
    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
    if(AudioContextClass){
@@ -31,12 +38,12 @@
    param.cancelScheduledValues(now);
    param.setValueAtTime(param.value,now);
    param.linearRampToValueAtTime(p.volume,now+.02);
-  }else if(!(window.AudioContext||window.webkitAudioContext)){
+  }else if(!needsGain){
    p.audio.volume=p.volume;
   }
  }
  function stop(i){const p=players[i];p.active=false;p.state='stopped';p.generation++;p.audio.pause();p.audio.removeAttribute('src');p.audio.load();notify();}
- function start(i){const p=players[i];if(p.active)return;prepareAudio();const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;p.audio.src=p.url;p.audio.load();notify();p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});}
+ function start(i){const p=players[i];if(p.active)return;prepareAudio();const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;if(!needsGain)p.audio.volume=p.volume;p.audio.src=p.url;p.audio.load();notify();p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});}
  const mixer=window.soundMixer={players,lastSelected:0,
   toggle(i){players[i].active?stop(i):start(i);},stop,
   stopAll(){players.forEach((p,i)=>{if(p.active)stop(i);});},
