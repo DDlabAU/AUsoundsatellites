@@ -25,6 +25,8 @@
  });
  function prepareAudio() {
   if(!needsGain)return;
+  // Treat the streams as media playback, not ambient Web Audio (iPhone silent mode).
+  if(isIOS){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}}
   if(!audioContext){
    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
    if(AudioContextClass){
@@ -54,11 +56,9 @@
  }
  function stop(i){const p=players[i];p.active=false;p.state='stopped';p.generation++;p.pcm?.stop();p.pcm=null;p.audio.pause();p.audio.removeAttribute('src');p.audio.load();notify();}
  function start(i){
-  const p=players[i];if(p.active)return;
+  const p=players[i];if(p.active||!settingsReady)return;
   try{prepareAudio();}catch{p.state='unavailable';notify();return;}
   const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;notify();
-  const begin=()=>{
-   if(!p.active||p.generation!==generation)return;
   if(needsGain){
    if(!audioContext||!window.SatellitePCMStream){stop(i);return;}
    p.pcm=new window.SatellitePCMStream(audioContext,p.gain,p.url,
@@ -69,9 +69,6 @@
    p.audio.volume=p.volume*p.inputGain;p.audio.src=p.url;p.audio.load();
    p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});
   }
-  };
-  // Unlock iOS during the tap above, but do not sound a stream before calibration loads.
-  if(settingsReady)begin();else levelsReady.then(begin);
  }
  const mixer=window.soundMixer={players,lastSelected:0,
   ready:levelsReady||Promise.resolve(),
