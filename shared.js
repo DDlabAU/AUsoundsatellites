@@ -1,10 +1,10 @@
 // One persistent audio element per satellite; neither interface owns or replaces it.
 (() => {
  const urls=['https://icecast.projects.cavi.au.dk/lydsata','https://icecast.projects.cavi.au.dk/lydsatb','https://icecast.projects.cavi.au.dk/lydsatc'];
- const notify=()=>document.querySelectorAll('iframe').forEach(f=>f.contentWindow.renderSharedState?.());
+ const notify=()=>{document.querySelectorAll('iframe').forEach(f=>f.contentWindow.renderSharedState?.());window.renderAdminState?.();};
  const players=urls.map((url,i)=>{
   const audio=document.createElement('audio');audio.preload='none';audio.crossOrigin='anonymous';audio.setAttribute('playsinline','');audio.id='shared-audio-'+i;document.body.appendChild(audio);
-  return {audio,url,volume:1,gain:null,source:null,active:false,generation:0,state:'stopped'};
+  return {audio,url,volume:1,inputGain:1,gain:null,source:null,active:false,generation:0,state:'stopped'};
  });
  // iOS may echo a volume assignment synchronously, then revert it in a queued
  // task. A write/read probe alone cannot establish audible volume support.
@@ -16,6 +16,13 @@
  const needsGain=isIOS || Math.abs(probe.volume-.5)>.01 || new URLSearchParams(location.search).get('audio')==='pcm';
  probe.volume=1;
  let audioContext=null;
+ let settingsReady=!window.inputLevels;
+ const levelsReady=window.inputLevels?.ready.then(result=>{
+  players.forEach((p,i)=>{p.inputGain=result.settings.gains[['a','b','c'][i]]/100;});
+  settingsReady=true;
+  players.forEach(p=>applyVolume(p,p.volume));
+  notify();
+ });
  function prepareAudio() {
   if(!needsGain)return;
   if(!audioContext){
@@ -24,7 +31,7 @@
     audioContext=new AudioContextClass();
     players.forEach(p=>{
      p.gain=audioContext.createGain();
-     p.gain.gain.value=p.volume;
+     p.gain.gain.value=p.volume*p.inputGain;
      p.gain.connect(audioContext.destination);
     });
    }
@@ -35,13 +42,14 @@
  function applyVolume(p,value){
   if(!Number.isFinite(value))return;
   p.volume=Math.max(0,Math.min(1,value));
+  const output=p.volume*p.inputGain;
   if(p.gain){
    const param=p.gain.gain, now=audioContext.currentTime;
    param.cancelScheduledValues(now);
    param.setValueAtTime(param.value,now);
-   param.linearRampToValueAtTime(p.volume,now+.02);
+   param.linearRampToValueAtTime(output,now+.02);
   }else if(!needsGain){
-   p.audio.volume=p.volume;
+   p.audio.volume=output;
   }
  }
  function stop(i){const p=players[i];p.active=false;p.state='stopped';p.generation++;p.pcm?.stop();p.pcm=null;p.audio.pause();p.audio.removeAttribute('src');p.audio.load();notify();}
@@ -49,6 +57,8 @@
   const p=players[i];if(p.active)return;
   try{prepareAudio();}catch{p.state='unavailable';notify();return;}
   const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;notify();
+  const begin=()=>{
+   if(!p.active||p.generation!==generation)return;
   if(needsGain){
    if(!audioContext||!window.SatellitePCMStream){stop(i);return;}
    p.pcm=new window.SatellitePCMStream(audioContext,p.gain,p.url,
@@ -56,11 +66,20 @@
     ()=>{if(p.active&&p.generation===generation)stop(i);});
    p.pcm.play();
   }else{
-   p.audio.volume=p.volume;p.audio.src=p.url;p.audio.load();
+   p.audio.volume=p.volume*p.inputGain;p.audio.src=p.url;p.audio.load();
    p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});
   }
+  };
+  // Unlock iOS during the tap above, but do not sound a stream before calibration loads.
+  if(settingsReady)begin();else levelsReady.then(begin);
  }
  const mixer=window.soundMixer={players,lastSelected:0,
+  ready:levelsReady||Promise.resolve(),
+  // Admin preview only: never changes listener faders or writes shared settings.
+  setInputGains(values){
+   if(!Array.isArray(values)||values.length!==3||values.some(v=>!Number.isFinite(v)||v<0||v>1))return false;
+   players.forEach((p,i)=>{p.inputGain=values[i];applyVolume(p,p.volume);});notify();return true;
+  },
   toggle(i){players[i].active?stop(i):start(i);},stop,
   stopAll(){players.forEach((p,i)=>{if(p.active)stop(i);});},
   toggleAll(){if(players.some(p=>p.active))this.stopAll();else players.forEach((p,i)=>start(i));},
