@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Input levels · Aarhus University Sound Satellites</title>
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=monitor-20261204">
 </head>
 <body>
 <main>
@@ -28,6 +28,17 @@
 <div class="actions"><button id="listen-all" type="button">Listen to all</button><button id="restore" type="button">Restore saved levels</button><button id="save" class="primary" type="button" disabled>Save through GitHub</button></div>
 </fieldset>
 <p id="edit-status" role="status"></p>
+<section class="history" aria-labelledby="history-title">
+<div class="history-heading"><div><p class="eyebrow">Independent monitoring</p><h2 id="history-title">Online / offline history</h2></div><button id="refresh-history" type="button">Refresh log</button></div>
+<p id="monitor-checked" role="status">Loading the latest check…</p>
+<p id="monitor-warning" class="monitor-warning" role="status" hidden></p>
+<div id="monitor-current" class="monitor-current" aria-label="Last verified satellite states"></div>
+<p class="hint">Checks are scheduled every five minutes and may run late. Times below are detection times in Copenhagen. Short outages between checks may not be recorded. A satellite already offline at the first check has no known outage start.</p>
+<p id="monitor-started" class="hint"></p>
+<div class="history-scroll"><table class="history-table"><caption class="sr-only">Satellite status changes, newest first</caption><thead><tr><th scope="col">Detected · Copenhagen</th><th scope="col">Satellite</th><th scope="col">Change</th><th scope="col">Approx. outage</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+<p id="history-empty" hidden>No status changes recorded yet.</p>
+<button id="history-more" type="button" hidden>Show more</button>
+</section>
 <footer><p>Saved levels apply when listeners open or reload the website. A Pi running this updated version uses the same settings.</p><p>This page is unlisted. GitHub controls who can save changes to the website.</p></footer>
 </main>
 <dialog id="save-dialog" aria-labelledby="save-heading">
@@ -46,4 +57,5 @@
 <script src="input-levels.js?v=1"></script>
 <script src="shared.js?v=ios-startup-20261203-2"></script>
 <script src="admin.js?v=1"></script>
+<script src="admin-history.js?v=1" defer></script>
 </body></html>
