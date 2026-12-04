@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "started_at": "2026-12-04T11:52:06Z",
+  "interval_minutes": 5,
+  "last_successful_check_at": "2026-12-04T11:52:06Z",
+  "satellites": {
+    "a": {
+      "online": true,
+      "since": "2026-12-04T11:52:06Z",
+      "offline_since": null
+    },
+    "b": {
+      "online": true,
+      "since": "2026-12-04T11:52:06Z",
+      "offline_since": null
+    },
+    "c": {
+      "online": false,
+      "since": "2026-12-04T11:52:06Z",
+      "offline_since": null
+    }
+  },
+  "events": [],
+  "last_checked_at": "2026-12-04T11:52:06Z",
+  "check_error": null
+}
