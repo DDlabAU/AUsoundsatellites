@@ -1,0 +1,49 @@
+name: Satellite availability monitor
+
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: satellite-availability-monitor
+  cancel-in-progress: false
+
+jobs:
+  check-streams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Read monitor source
+        uses: actions/checkout@v4
+      - name: Load previous history
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing=$(git ls-remote --heads origin refs/heads/monitor-data)
+          if [ -n "$existing" ]; then
+            git fetch --no-tags origin monitor-data:refs/remotes/origin/monitor-data
+            git show origin/monitor-data:status.json > "$RUNNER_TEMP/satellite-status.json"
+          fi
+      - name: Check satellites
+        run: python3 monitor_satellites.py --file "$RUNNER_TEMP/satellite-status.json"
+      - name: Save history separately from website code
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git show-ref --verify --quiet refs/remotes/origin/monitor-data; then
+            git switch -C monitor-data origin/monitor-data
+          else
+            git switch --orphan monitor-data
+          fi
+          cp "$RUNNER_TEMP/satellite-status.json" status.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add status.json
+          git commit -m 'Record satellite availability check'
+          git push origin HEAD:refs/heads/monitor-data
