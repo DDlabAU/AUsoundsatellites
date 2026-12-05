@@ -25,7 +25,7 @@
   const warnings=[];
   if(fetchFailed)warnings.push('Could not refresh the log. Showing the last loaded record.');
   if(data.check_error)warnings.push('The latest check could not verify the stream server. Satellite states below are the last known states. Last attempt: '+date(data.last_checked_at)+' (Copenhagen).');
-  if(Date.now()-Date.parse(data.last_checked_at)>20*60*1000)warnings.push('No new check has been recorded for over 20 minutes. Monitoring may be delayed or stopped.');
+  if(Date.now()-Date.parse(data.last_checked_at)>2*60*60*1000)warnings.push('No new check has been recorded for over two hours. Monitoring may be delayed or stopped.');
   $('monitor-warning').hidden=!warnings.length;
   $('monitor-warning').textContent=warnings.join(' ');
  }

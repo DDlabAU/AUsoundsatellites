@@ -42,11 +42,12 @@ def update(previous, online, checked_at, error=None):
             not isinstance(previous.get('events'), list)):
         raise ValueError('Refusing to overwrite an invalid existing log')
     result = copy.deepcopy(previous) if previous is not None else {
-        'version': 1, 'started_at': checked_at, 'interval_minutes': 5,
+        'version': 1, 'started_at': checked_at, 'interval_minutes': 60,
         'last_successful_check_at': None,
         'satellites': {key: {'online': None, 'since': None, 'offline_since': None} for key in MOUNTS},
         'events': []
     }
+    result['interval_minutes'] = 60
     result['last_checked_at'] = checked_at
     result['check_error'] = error
     if error:

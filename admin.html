@@ -33,7 +33,7 @@
 <p id="monitor-checked" role="status">Loading the latest check…</p>
 <p id="monitor-warning" class="monitor-warning" role="status" hidden></p>
 <div id="monitor-current" class="monitor-current" aria-label="Last verified satellite states"></div>
-<p class="hint">Checks are scheduled every five minutes and may run late. Times below are detection times in Copenhagen. Short outages between checks may not be recorded. A satellite already offline at the first check has no known outage start.</p>
+<p class="hint">Checks are scheduled once an hour and may run late. Times below are detection times in Copenhagen. Short outages between checks may not be recorded. A satellite already offline at the first check has no known outage start.</p>
 <p id="monitor-started" class="hint"></p>
 <div class="history-scroll"><table class="history-table"><caption class="sr-only">Satellite status changes, newest first</caption><thead><tr><th scope="col">Detected · Copenhagen</th><th scope="col">Satellite</th><th scope="col">Change</th><th scope="col">Approx. outage</th></tr></thead><tbody id="history-rows"></tbody></table></div>
 <p id="history-empty" hidden>No status changes recorded yet.</p>
@@ -57,5 +57,5 @@
 <script src="input-levels.js?v=1"></script>
 <script src="shared.js?v=ios-startup-20261203-2"></script>
 <script src="admin.js?v=1"></script>
-<script src="admin-history.js?v=1" defer></script>
+<script src="admin-history.js?v=hourly-20261205" defer></script>
 </body></html>
