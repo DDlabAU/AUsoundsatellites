@@ -202,15 +202,11 @@
     .mixer-stage .stream-action { display:none; }
     .outage-notice { position:relative; z-index:2; margin:10px 28px 0; text-align:right; color:white; font-size:12px; line-height:1.5; text-shadow:0 1px 3px #000,0 0 8px #000; }
     .outage-notice:empty { display:none; }
-    .mixing-switch { position:fixed; right:98px; top:50%; transform:translateY(-50%); z-index:20; display:inline-flex; align-items:center; justify-content:center; min-height:60px; padding:16px 22px; border:1px solid rgba(255,255,255,.85); border-radius:10px; background:rgba(25,45,41,.72); color:white; font-size:18px; font-weight:600; text-decoration:none; text-shadow:0 1px 3px #000; box-shadow:0 4px 12px rgba(0,0,0,.3); }
-    .mixing-switch:hover { background:rgba(65,85,55,.9); }
-    .mixing-switch:focus-visible { outline:3px solid #d1eb70; outline-offset:3px; }
-    @media(max-width:720px) { .mixing-switch { right:18px; min-height:52px; padding:12px 16px; font-size:15px; } }
   </style>
   <link rel="stylesheet" href="mobile.css?v=1">
+  <link rel="stylesheet" href="automata-controls.css?v=1">
 </head>
 <body>
-  <a class="mixing-switch" href="#linear">Linear Mixing</a>
   <aside id="outage-notice" class="outage-notice" aria-live="polite" aria-label="Satellite outage notices"></aside>
   <!-- Embedded photos: A forest, B satellite photo; shared offline image, C garden. -->
   <div class="landscapes" aria-hidden="true">
@@ -229,6 +225,18 @@
 
 <p hidden id="mix-readout" class="mixer-instructions" aria-live="off">Stream 1: 33% · Stream 2: 33% · Stream 3: 33%</p>
 <div hidden><span id="now-playing"></span><span id="status"></span><button id="stop" type="button" disabled>Stop all</button></div>
+<section class="automata-controls" aria-labelledby="automata-controls-title">
+  <h2 id="automata-controls-title">Path controls</h2>
+  <button id="path-toggle" type="button" disabled aria-pressed="false">Start</button>
+  <fieldset class="path-direction"><legend>Direction</legend><div class="direction-options">
+    <label><input type="radio" name="path-direction" value="forward" checked><span>Forward</span></label>
+    <label><input type="radio" name="path-direction" value="backward"><span>Backward</span></label>
+    <label><input type="radio" name="path-direction" value="palindrome"><span>Palindrome</span></label>
+  </div></fieldset>
+  <div class="path-speed"><div id="path-speed-dial" class="speed-dial" role="slider" tabindex="0" aria-label="Path speed" aria-valuemin="0.25" aria-valuemax="4" aria-valuenow="1" aria-valuetext="60 seconds per trace" aria-describedby="path-speed-help"><span aria-hidden="true"></span></div>
+  <div><label id="path-speed-label">Speed</label><output id="path-duration">60 seconds per trace</output><small id="path-speed-help">Drag up for faster, down for slower.</small></div></div>
+  <p id="path-state" role="status">Waiting for a trace.</p>
+</section>
 <div class="mix-descriptions">
           <article><h2>Satellite No. 1</h2><p id="description-a">Checking stream…</p></article>
           <article><h2>Satellite No. 2</h2><p id="description-b">Checking stream…</p></article>
@@ -365,7 +373,6 @@
       document.getElementById('volume-'+button.dataset.background).addEventListener('input',e=>shared.setVolume(i,Number(e.target.value)/100));
     });
     stop.addEventListener('click',()=>shared.stopAll());
-    document.querySelector('.mixing-switch').addEventListener('click',e=>{e.preventDefault();parent.switchMixer();});
     window.renderSharedState=renderSharedState;
     renderSharedState();
 
@@ -513,13 +520,7 @@
     setInterval(() => { if (!document.hidden) refreshAvailability(); }, refreshMilliseconds);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAvailability(); });
 
-    // Align the switch centre with Satellite 3's SVG arrow tip, including scrolling and pressed states.
-    const mixingSwitch = document.querySelector('.mixing-switch');
-    function alignMixingSwitch() {
-      if(parent.sharedSwitchY != null) mixingSwitch.style.top=parent.sharedSwitchY+'px';
-      requestAnimationFrame(alignMixingSwitch);
-    }
-    requestAnimationFrame(alignMixingSwitch);
   </script>
+<script src="automata-controls.js?v=1"></script>
 </body>
 </html>

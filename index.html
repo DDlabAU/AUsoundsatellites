@@ -7,7 +7,7 @@
 <p id="loading" role="status" style="font:18px system-ui;color:white;text-align:center;padding:3rem">Loading sound controls…</p>
 <iframe id="linear" title="Linear sound mixer" data-src="linear.html?v=wording-20261202-2" allow="autoplay; fullscreen"></iframe>
 <iframe id="triangle" title="Two-dimensional sound mixer" data-src="triangle.html?v=green-pcm-20261202" allow="autoplay; fullscreen" hidden></iframe>
-<iframe id="automata" title="Automata sound mixer" data-src="automata.html?v=copy-20261209" allow="autoplay; fullscreen" hidden></iframe>
+<iframe id="automata" title="Automata sound mixer" data-src="automata.html?v=standalone-20261209" allow="autoplay; fullscreen" hidden></iframe>
 <script>
 const mixerViews=['linear','triangle','automata'];
 const viewFromHash=()=>mixerViews.includes(location.hash.slice(1))?location.hash.slice(1):'linear';
@@ -30,6 +30,7 @@ function showView(view,moveFocus=false){
  }
 }
 window.switchMixer=function(){
+ if(currentView==='automata')return;
  showView(currentView==='linear'?'triangle':'linear',true);
  history.replaceState(null,'','#'+currentView);
 };
@@ -41,6 +42,7 @@ for(const frame of document.querySelectorAll('iframe'))frame.addEventListener('l
 // Load the saved input gains before exposing controls; the test view is loaded only when used.
 window.soundMixer.ready.then(()=>{
  controlsReady=true;
- for(const name of ['linear','triangle',currentView])loadView(document.getElementById(name));
+ const initialViews=currentView==='automata'?['automata']:['linear','triangle'];
+ for(const name of initialViews)loadView(document.getElementById(name));
 });
 </script></body></html>
