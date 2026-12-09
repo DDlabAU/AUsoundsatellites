@@ -2,7 +2,7 @@
   "version": 1,
   "started_at": "2026-12-04T11:52:06Z",
   "interval_minutes": 60,
-  "last_successful_check_at": "2026-12-09T00:28:48Z",
+  "last_successful_check_at": "2026-12-09T12:14:22Z",
   "satellites": {
     "a": {
       "online": true,
@@ -21,6 +21,6 @@
     }
   },
   "events": [],
-  "last_checked_at": "2026-12-09T00:28:48Z",
+  "last_checked_at": "2026-12-09T12:14:22Z",
   "check_error": null
 }
