@@ -1,6 +1,6 @@
 (() => {
  const dial=document.getElementById('path-speed-dial'),toggle=document.getElementById('path-toggle');
- const path=window.automataPath, state=document.getElementById('path-state');
+ const path=window.automataPath;
  const config=window.automataSettings={direction:Math.random()<.5?'forward':'backward',secondsPerTrace:60,start:path.centre};
  const radios=[...document.querySelectorAll('input[name="path-direction"]')];
  let running=false,phase=0,lastTime=null,request=0,drag=null,explicitDirection=false;
@@ -44,7 +44,7 @@
  dial.addEventListener('dblclick',()=>setSeconds(60));
  function updateButton(){toggle.textContent=running?'Stop path':'Start path';toggle.setAttribute('aria-pressed',String(running));}
  function stopMotion(){
-  running=false;cancelAnimationFrame(request);lastTime=null;updateButton();state.textContent='Trace 1 · Stopped';
+  running=false;cancelAnimationFrame(request);lastTime=null;updateButton();
  }
  function tick(now){
   if(!running)return;
@@ -55,7 +55,7 @@
   if(running){stopMotion();return;}
   if(!explicitDirection){config.direction=Math.random()<.5?'forward':'backward';renderDirection();}
   phase=config.direction==='palindrome'&&Math.random()<.5?1:0;lastTime=performance.now();window.setMix(path.centre);running=true;
-  updateButton();state.textContent='Trace 1 · Running';request=requestAnimationFrame(tick);
+  updateButton();request=requestAnimationFrame(tick);
  });
  // Manual mixing takes control immediately; audio start/stop remains independent.
  const pad=document.getElementById('mix-pad');
@@ -66,5 +66,5 @@
  document.addEventListener('visibilitychange',()=>{lastTime=null;});
  const guide=document.getElementById('automata-trace');
  guide.setAttribute('d',path.points.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.y.toFixed(2)).join(' ')+'Z');
- renderDirection();setSeconds(60);toggle.disabled=false;updateButton();state.textContent='Trace 1';
+ renderDirection();setSeconds(60);toggle.disabled=false;updateButton();
 })();
