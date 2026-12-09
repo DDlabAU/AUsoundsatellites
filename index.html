@@ -7,26 +7,40 @@
 <p id="loading" role="status" style="font:18px system-ui;color:white;text-align:center;padding:3rem">Loading sound controls…</p>
 <iframe id="linear" title="Linear sound mixer" data-src="linear.html?v=wording-20261202-2" allow="autoplay; fullscreen"></iframe>
 <iframe id="triangle" title="Two-dimensional sound mixer" data-src="triangle.html?v=green-pcm-20261202" allow="autoplay; fullscreen" hidden></iframe>
+<iframe id="automata" title="Automata sound mixer" data-src="automata.html?v=copy-20261209" allow="autoplay; fullscreen" hidden></iframe>
 <script>
-let currentView='linear';
-window.switchMixer=function(){
+const mixerViews=['linear','triangle','automata'];
+const viewFromHash=()=>mixerViews.includes(location.hash.slice(1))?location.hash.slice(1):'linear';
+let currentView=viewFromHash(), controlsReady=false;
+for(const view of mixerViews)document.getElementById(view).hidden=view!==currentView;
+function loadView(frame){if(controlsReady&&!frame.hasAttribute('src'))frame.src=frame.dataset.src;}
+function showView(view,moveFocus=false){
+ if(!mixerViews.includes(view))return;
  const previous=document.getElementById(currentView);
- const position=previous.contentDocument.querySelector('body > .mixing-switch')?.getBoundingClientRect();
- currentView=currentView==='linear'?'triangle':'linear';
- previous.hidden=true;
- const next=document.getElementById(currentView);next.hidden=false;
+ const position=previous.contentDocument?.querySelector('body > .mixing-switch')?.getBoundingClientRect();
+ currentView=view;
+ for(const name of mixerViews)document.getElementById(name).hidden=name!==view;
+ const next=document.getElementById(view);
+ loadView(next);
  next.contentWindow.renderSharedState?.();
- if(position) window.sharedSwitchY=position.top+position.height/2;
- next.contentWindow.focus();
- next.contentDocument.querySelector('body > .mixing-switch')?.focus({preventScroll:true});
+ if(position)window.sharedSwitchY=position.top+position.height/2;
+ if(moveFocus){
+  next.contentWindow.focus();
+  next.contentDocument?.querySelector('body > .mixing-switch')?.focus({preventScroll:true});
+ }
+}
+window.switchMixer=function(){
+ showView(currentView==='linear'?'triangle':'linear',true);
  history.replaceState(null,'','#'+currentView);
 };
-for(const frame of document.querySelectorAll('iframe')) frame.addEventListener('load',()=>{
+window.addEventListener('hashchange',()=>showView(viewFromHash()));
+for(const frame of document.querySelectorAll('iframe'))frame.addEventListener('load',()=>{
  frame.contentWindow.renderSharedState?.();
- if(frame.contentDocument?.getElementById('title'))document.getElementById('loading')?.remove();
+ if(frame.id===currentView&&frame.contentDocument?.getElementById('title'))document.getElementById('loading')?.remove();
 });
-// Make settings ready before controls exist, so every audio start stays inside the tap.
+// Load the saved input gains before exposing controls; the test view is loaded only when used.
 window.soundMixer.ready.then(()=>{
- for(const frame of document.querySelectorAll('iframe'))frame.src=frame.dataset.src;
+ controlsReady=true;
+ for(const name of ['linear','triangle',currentView])loadView(document.getElementById(name));
 });
 </script></body></html>
