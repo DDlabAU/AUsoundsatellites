@@ -339,26 +339,34 @@
     const stop = document.getElementById('stop');
     function showVolume(button,level) {
       const key=button.dataset.background, percent=Math.round(level*100);
-      document.getElementById('volume-'+key).value=percent;
-      document.getElementById('volume-'+key).setAttribute('aria-valuetext',percent+' percent');
-      document.getElementById('volume-value-'+key).textContent=percent+'%';
+      const input=document.getElementById('volume-'+key),output=document.getElementById('volume-value-'+key);
+      if(output.textContent===percent+'%')return;
+      input.value=percent;input.setAttribute('aria-valuetext',percent+' percent');
+      output.textContent=percent+'%';
     }
     function updateMix() { renderSharedState(); }
     function startStream(button) { shared.toggle(buttons.indexOf(button)); }
     function stopStream(button) { shared.stop(buttons.indexOf(button)); }
+    let lastPlaybackState='';
     function renderSharedState() {
-      const active=shared.players.filter(p=>p.active);
-      title.textContent=active.length ? 'Playing '+active.length+' stream'+(active.length===1?'':'s') : '';
-      stop.disabled=!active.length;
-      status.textContent=active.length ? active.map(p=>p.state).join(' · ') : 'Select one or more streams to start listening.';
-      buttons.forEach((button,i)=>{
-        const player=shared.players[i];
-        button.setAttribute('aria-pressed',String(player.active));
-        button.querySelector('.stream-action').textContent=player.active?'Tap again to stop ■':'Listen to stream →';
-        showVolume(button,player.volume);
-      });
-      const start=document.getElementById('start-mix');
-      if(start) start.textContent=active.length?'Stop mix':'Start mix';
+      // Animation changes gains, not playback state. Keep audio buttons stable
+      // across pointer-down/up, especially for touch browsers while animating.
+      const playbackState=shared.players.map(p=>p.active+':'+p.state).join('|');
+      if(playbackState!==lastPlaybackState){
+        lastPlaybackState=playbackState;
+        const active=shared.players.filter(p=>p.active);
+        title.textContent=active.length ? 'Playing '+active.length+' stream'+(active.length===1?'':'s') : '';
+        stop.disabled=!active.length;
+        status.textContent=active.length ? active.map(p=>p.state).join(' · ') : 'Select one or more streams to start listening.';
+        buttons.forEach((button,i)=>{
+          const player=shared.players[i];
+          button.setAttribute('aria-pressed',String(player.active));
+          button.querySelector('.stream-action').textContent=player.active?'Tap again to stop ■':'Listen to stream →';
+        });
+        const start=document.getElementById('start-mix');
+        if(start)start.textContent=active.length?'Stop mix':'Start mix';
+      }
+      buttons.forEach((button,i)=>showVolume(button,shared.players[i].volume));
       const volumes=shared.players.map(p=>p.volume), total=volumes.reduce((a,b)=>a+b,0);
       const weights=total?volumes.map(v=>v/total):[1/3,1/3,1/3];
       if(document.getElementById('mix-dot')) {
@@ -524,6 +532,6 @@
 
   </script>
 <script src="automata-path.js?v=triangle"></script>
-<script src="automata-controls.js?v=triangle"></script>
+<script src="automata-controls.js?v=independent-audio"></script>
 </body>
 </html>

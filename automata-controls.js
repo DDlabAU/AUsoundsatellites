@@ -3,9 +3,9 @@
  const paths=window.automataPaths;
  let path=paths.trace1;
  const selector=document.getElementById('path-select');
- const config=window.automataSettings={direction:Math.random()<.5?'forward':'backward',secondsPerTrace:30,start:path.start||path.centre};
+ const config=window.automataSettings={direction:'forward',secondsPerTrace:30,start:path.start||path.centre};
  const radios=[...document.querySelectorAll('input[name="path-direction"]')];
- let running=false,phase=0,lastTime=null,request=0,drag=null,explicitDirection=false;
+ let running=false,phase=0,lastTime=null,request=0,drag=null;
  function fraction(){
   const cycle=phase%2;
   if(config.direction==='palindrome')return cycle<=1?cycle:2-cycle;
@@ -17,7 +17,7 @@
   if(!radio.checked)return;
   const current=fraction();
   const backwards=config.direction==='backward'||config.direction==='palindrome'&&phase%2>=1;
-  config.direction=radio.value;explicitDirection=true;
+  config.direction=radio.value;
   // Reparameterize the same point: direction changes never stop or jump.
   phase=config.direction==='backward'?1-current:config.direction==='palindrome'&&backwards?2-current:current;
   lastTime=running?performance.now():null;
@@ -54,8 +54,7 @@
  }
  toggle.addEventListener('click',()=>{
   if(running){stopMotion();return;}
-  if(!explicitDirection){config.direction=Math.random()<.5?'forward':'backward';renderDirection();}
-  phase=path.closed&&config.direction==='palindrome'&&Math.random()<.5?1:0;lastTime=performance.now();window.setMix(config.start);running=true;
+  phase=0;lastTime=performance.now();window.setMix(config.start);running=true;
   updateButton();request=requestAnimationFrame(tick);
  });
  // Manual mixing takes control immediately; audio start/stop remains independent.
