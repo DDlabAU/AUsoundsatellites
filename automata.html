@@ -228,7 +228,7 @@
 <section class="automata-controls" aria-labelledby="automata-controls-title">
   <h2 id="automata-controls-title">Path controls</h2>
   <label class="path-select-label" for="path-select">Trace</label>
-  <select id="path-select"><option value="trace1">Trace 1</option><option value="spiral1">1Spiral</option><option value="spiral3">3Spiral</option></select>
+  <select id="path-select"><option value="trace1">3Palet</option><option value="spiral1">1Spiral</option><option value="spiral3">3Spiral</option></select>
   <button id="path-toggle" type="button" disabled aria-pressed="false">Start path</button>
   <fieldset class="path-direction"><legend>Direction</legend><div class="direction-options">
     <label><input type="radio" name="path-direction" value="forward" checked><span>Forward</span></label>
@@ -523,7 +523,7 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAvailability(); });
 
   </script>
-<script src="automata-path.js?v=spirals"></script>
+<script src="automata-path.js?v=3palet"></script>
 <script src="automata-controls.js?v=spiral-repeat"></script>
 </body>
 </html>

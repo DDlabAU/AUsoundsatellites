@@ -27,7 +27,7 @@
   }
   return{name,centre,points,length,pointAt,weights,closed};
  }
- const path=makePath('Trace 1',points);
+ const path=makePath('3Palet',points);
  // Seven evenly spaced outward turns, centred in the triangle's incircle.
  const singleSpiral=Array.from({length:4201},(_,i)=>{
   const f=i/4200,angle=Math.PI/2+14*Math.PI*f,r=156*f;
