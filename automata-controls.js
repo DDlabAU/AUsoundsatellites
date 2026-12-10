@@ -8,7 +8,7 @@
  let running=false,phase=0,lastTime=null,request=0,drag=null,explicitDirection=false;
  function fraction(){
   const cycle=phase%2;
-  if(!path.closed||config.direction==='palindrome')return cycle<=1?cycle:2-cycle;
+  if(config.direction==='palindrome')return cycle<=1?cycle:2-cycle;
   return config.direction==='backward'?1-phase%1:phase%1;
  }
  function position(){return path.pointAt(fraction());}
@@ -16,11 +16,10 @@
  radios.forEach(radio=>radio.addEventListener('change',()=>{
   if(!radio.checked)return;
   const current=fraction();
-  const backwards=!path.closed?phase%2>=1:config.direction==='backward'||config.direction==='palindrome'&&phase%2>=1;
+  const backwards=config.direction==='backward'||config.direction==='palindrome'&&phase%2>=1;
   config.direction=radio.value;explicitDirection=true;
   // Reparameterize the same point: direction changes never stop or jump.
-  phase=!path.closed?((config.direction==='backward'||config.direction==='palindrome'&&backwards)?2-current:current):
-   config.direction==='backward'?1-current:config.direction==='palindrome'&&backwards?2-current:current;
+  phase=config.direction==='backward'?1-current:config.direction==='palindrome'&&backwards?2-current:current;
   lastTime=running?performance.now():null;
  }));
  function setSeconds(next){
