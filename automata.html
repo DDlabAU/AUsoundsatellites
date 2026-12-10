@@ -204,7 +204,7 @@
     .outage-notice:empty { display:none; }
   </style>
   <link rel="stylesheet" href="mobile.css?v=1">
-  <link rel="stylesheet" href="automata-controls.css?v=spirals">
+  <link rel="stylesheet" href="automata-controls.css?v=compact-20261210">
 </head>
 <body>
   <aside id="outage-notice" class="outage-notice" aria-live="polite" aria-label="Satellite outage notices"></aside>
@@ -226,10 +226,14 @@
 <p hidden id="mix-readout" class="mixer-instructions" aria-live="off">Stream 1: 33% · Stream 2: 33% · Stream 3: 33%</p>
 <div hidden><span id="now-playing"></span><span id="status"></span><button id="stop" type="button" disabled>Stop all</button></div>
 <section class="automata-controls" aria-labelledby="automata-controls-title">
-  <h2 id="automata-controls-title">Path controls</h2>
-  <label class="path-select-label" for="path-select">Trace</label>
-  <select id="path-select"><option value="trace1">3Palet</option><option value="spiral1">1Spiral</option><option value="spiral3">3Spiral</option><option value="triangle">Triangle</option></select>
-  <button id="path-toggle" type="button" disabled aria-pressed="false">Start path</button>
+  <div class="path-controls-header">
+    <h2 id="automata-controls-title">Path controls</h2>
+    <button id="path-toggle" type="button" disabled aria-pressed="false">Start path</button>
+  </div>
+  <div class="path-trace-row">
+    <label class="path-select-label" for="path-select">Trace</label>
+    <select id="path-select"><option value="trace1">3Palet</option><option value="spiral1">1Spiral</option><option value="spiral3">3Spiral</option><option value="triangle">Triangle</option></select>
+  </div>
   <fieldset class="path-direction"><legend>Direction</legend><div class="direction-options">
     <label><input type="radio" name="path-direction" value="forward" checked><span>Forward</span></label>
     <label><input type="radio" name="path-direction" value="backward"><span>Backward</span></label>
