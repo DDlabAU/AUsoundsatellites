@@ -204,7 +204,7 @@
     .outage-notice:empty { display:none; }
   </style>
   <link rel="stylesheet" href="mobile.css?v=1">
-  <link rel="stylesheet" href="automata-controls.css?v=trace1">
+  <link rel="stylesheet" href="automata-controls.css?v=spirals">
 </head>
 <body>
   <aside id="outage-notice" class="outage-notice" aria-live="polite" aria-label="Satellite outage notices"></aside>
@@ -227,6 +227,8 @@
 <div hidden><span id="now-playing"></span><span id="status"></span><button id="stop" type="button" disabled>Stop all</button></div>
 <section class="automata-controls" aria-labelledby="automata-controls-title">
   <h2 id="automata-controls-title">Path controls</h2>
+  <label class="path-select-label" for="path-select">Trace</label>
+  <select id="path-select"><option value="trace1">Trace 1</option><option value="spiral1">1Spiral</option><option value="spiral3">3Spiral</option></select>
   <button id="path-toggle" type="button" disabled aria-pressed="false">Start path</button>
   <fieldset class="path-direction"><legend>Direction</legend><div class="direction-options">
     <label><input type="radio" name="path-direction" value="forward" checked><span>Forward</span></label>
@@ -521,7 +523,7 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAvailability(); });
 
   </script>
-<script src="automata-path.js?v=1"></script>
-<script src="automata-controls.js?v=no-status"></script>
+<script src="automata-path.js?v=spirals"></script>
+<script src="automata-controls.js?v=spirals"></script>
 </body>
 </html>

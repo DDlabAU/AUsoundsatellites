@@ -8,3 +8,5 @@
 @media(max-width:900px){.automata-controls{order:2;width:100%;margin:0;padding:18px}.direction-options span{font-size:15px}.mix-descriptions{order:3}.mixer-sidebar>#availability-note{order:4}.mixer-sidebar>.notes{order:5}.mixer-sidebar>header{order:6}.mixer-sidebar>#fullscreen-message{order:7}}
 
 .automata-heading{font-size:clamp(28px,3vw,40px);line-height:1.15;margin:0 0 18px;font-weight:600}
+
+.path-select-label{display:block;font-size:15px;margin-bottom:8px}#path-select{display:block;width:100%;min-height:48px;margin:0 0 16px;padding:10px 12px;font:inherit;color:#fff;background:rgba(25,45,41,.8);border:1px solid #ffffffb3;border-radius:8px;color-scheme:dark;cursor:pointer}#path-select:focus-visible{outline:3px solid #d1eb70;outline-offset:3px}
