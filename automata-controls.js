@@ -3,7 +3,7 @@
  const paths=window.automataPaths;
  let path=paths.trace1;
  const selector=document.getElementById('path-select');
- const config=window.automataSettings={direction:Math.random()<.5?'forward':'backward',secondsPerTrace:30,start:path.centre};
+ const config=window.automataSettings={direction:Math.random()<.5?'forward':'backward',secondsPerTrace:30,start:path.start||path.centre};
  const radios=[...document.querySelectorAll('input[name="path-direction"]')];
  let running=false,phase=0,lastTime=null,request=0,drag=null,explicitDirection=false;
  function fraction(){
@@ -55,7 +55,7 @@
  toggle.addEventListener('click',()=>{
   if(running){stopMotion();return;}
   if(!explicitDirection){config.direction=Math.random()<.5?'forward':'backward';renderDirection();}
-  phase=path.closed&&config.direction==='palindrome'&&Math.random()<.5?1:0;lastTime=performance.now();window.setMix(path.centre);running=true;
+  phase=path.closed&&config.direction==='palindrome'&&Math.random()<.5?1:0;lastTime=performance.now();window.setMix(config.start);running=true;
   updateButton();request=requestAnimationFrame(tick);
  });
  // Manual mixing takes control immediately; audio start/stop remains independent.
@@ -68,8 +68,8 @@
  const guide=document.getElementById('automata-trace');
  function drawPath(){guide.setAttribute('d',path.points.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.y.toFixed(2)).join(' ')+(path.closed?'Z':''));}
  selector.addEventListener('change',()=>{
-  path=paths[selector.value]||paths.trace1;config.start=path.centre;
-  phase=0;lastTime=running?performance.now():null;drawPath();window.setMix(path.centre);
+  path=paths[selector.value]||paths.trace1;config.start=path.start||path.centre;
+  phase=0;lastTime=running?performance.now():null;drawPath();window.setMix(config.start);
  });
  drawPath();
  renderDirection();setSeconds(30);toggle.disabled=false;updateButton();

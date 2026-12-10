@@ -57,7 +57,9 @@
   for(const p of (k?lobe.slice(1):lobe)){const x=p.x-centre.x,y=p.y-centre.y;triple.push({x:centre.x+c*x-s*y,y:centre.y+s*x+c*y});}
  }
  triple[0]={...centre};triple[triple.length-1]={...centre};
- const paths={trace1:path,spiral1:makePath('1Spiral',singleSpiral,false),spiral3:makePath('3Spiral',triple)};
+ const triangle=makePath('Triangle',[{x:400,y:578},{x:670,y:578},{x:400,y:110},{x:130,y:578},{x:400,y:578}]);
+ triangle.start=triangle.points[0];
+ const paths={trace1:path,spiral1:makePath('1Spiral',singleSpiral,false),spiral3:makePath('3Spiral',triple),triangle};
  path.paths=paths;
  if(typeof module==='object'&&module.exports)module.exports=path;else {root.automataPath=path;root.automataPaths=paths;}
 })(typeof window==='object'?window:this);
