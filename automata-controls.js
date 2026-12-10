@@ -3,7 +3,7 @@
  const paths=window.automataPaths;
  let path=paths.trace1;
  const selector=document.getElementById('path-select');
- const config=window.automataSettings={direction:Math.random()<.5?'forward':'backward',secondsPerTrace:60,start:path.centre};
+ const config=window.automataSettings={direction:Math.random()<.5?'forward':'backward',secondsPerTrace:30,start:path.centre};
  const radios=[...document.querySelectorAll('input[name="path-direction"]')];
  let running=false,phase=0,lastTime=null,request=0,drag=null,explicitDirection=false;
  function fraction(){
@@ -42,7 +42,7 @@
   if(event.key==='Home'){event.preventDefault();setSeconds(1);}
   if(event.key==='End'){event.preventDefault();setSeconds(120);}
  });
- dial.addEventListener('dblclick',()=>setSeconds(60));
+ dial.addEventListener('dblclick',()=>setSeconds(30));
  function updateButton(){toggle.textContent=running?'Stop path':'Start path';toggle.setAttribute('aria-pressed',String(running));}
  function stopMotion(){
   running=false;cancelAnimationFrame(request);lastTime=null;updateButton();
@@ -72,5 +72,5 @@
   phase=0;lastTime=running?performance.now():null;drawPath();window.setMix(path.centre);
  });
  drawPath();
- renderDirection();setSeconds(60);toggle.disabled=false;updateButton();
+ renderDirection();setSeconds(30);toggle.disabled=false;updateButton();
 })();
