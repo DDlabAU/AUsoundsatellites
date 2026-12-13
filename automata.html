@@ -210,7 +210,7 @@
   
   </style>
   <link rel="stylesheet" href="mobile.css?v=1">
-  <link rel="stylesheet" href="automata-controls.css?v=compact-20261210">
+  <link rel="stylesheet" href="automata-controls.css?v=layout-20261213">
 </head>
 <body>
   <a class="mixing-switch" href="#linear">Linear Mixing</a>
@@ -228,7 +228,8 @@
       <div class="mixer-layout">
         <aside class="mixer-sidebar" aria-label="Stream information and controls">
 
-<h2 class="automata-heading" id="mix-help">Automata Mixing</h2>
+<h2 class="automata-heading" id="mix-help">2D &amp; Automata Mixing</h2>
+<p class="automata-instructions mixer-instructions" id="automata-help">Press the Start mix button, then drag the green point to blend the three soundscapes. Each corner favours one stream. Its opposite edge silences it. Or, let the Automata move the green point along its paths.</p>
 
 <p hidden id="mix-readout" class="mixer-instructions" aria-live="off">Stream 1: 33% · Stream 2: 33% · Stream 3: 33%</p>
 <div hidden><span id="now-playing"></span><span id="status"></span><button id="stop" type="button" disabled>Stop all</button></div>
@@ -274,7 +275,7 @@
         <section class="streams mixer-right" aria-label="Triangle sound mixer">
 <div class="mixer-stage">
 <nav class="mix-actions" aria-label="Mix controls"><button type="button" id="start-mix">Start mix</button><button type="button" id="centre-mix">Centre mix</button></nav>
-        <svg class="mix-pad" id="mix-pad" viewBox="0 0 800 680" tabindex="0" role="group" aria-label="Two-dimensional sound mixer" aria-describedby="mix-help mix-readout">
+        <svg class="mix-pad" id="mix-pad" viewBox="0 0 800 680" tabindex="0" role="group" aria-label="Two-dimensional sound mixer" aria-describedby="mix-help automata-help mix-readout">
           <polygon class="mix-plane" points="400,110 130,578 670,578"/>
           <path class="mix-guide" d="M400 110L400 578 M130 578L535 344 M670 578L265 344"/>
           <path id="automata-trace" fill="none" stroke="#000" stroke-width="2.5" pointer-events="none" aria-hidden="true"/>
