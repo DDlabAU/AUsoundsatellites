@@ -5,9 +5,9 @@
 <script src="input-levels.js?v=1"></script>
 <script src="shared.js?v=ios-startup-20261203-2"></script>
 <p id="loading" role="status" style="font:18px system-ui;color:white;text-align:center;padding:3rem">Loading sound controls…</p>
-<iframe id="linear" title="Linear sound mixer" data-src="linear.html?v=wording-20261202-2" allow="autoplay; fullscreen"></iframe>
+<iframe id="linear" title="Linear sound mixer" data-src="linear.html?v=automata-nav-20261213" allow="autoplay; fullscreen"></iframe>
 <iframe id="triangle" title="Two-dimensional sound mixer" data-src="triangle.html?v=green-pcm-20261202" allow="autoplay; fullscreen" hidden></iframe>
-<iframe id="automata" title="Automata sound mixer" data-src="automata.html?v=3petal-20261210" allow="autoplay; fullscreen" hidden></iframe>
+<iframe id="automata" title="Automata sound mixer" data-src="automata.html?v=shared-nav-20261213" allow="autoplay; fullscreen" hidden></iframe>
 <script>
 const mixerViews=['linear','triangle','automata'];
 const viewFromHash=()=>mixerViews.includes(location.hash.slice(1))?location.hash.slice(1):'linear';
@@ -17,6 +17,7 @@ function loadView(frame){if(controlsReady&&!frame.hasAttribute('src'))frame.src=
 function showView(view,moveFocus=false){
  if(!mixerViews.includes(view))return;
  const previous=document.getElementById(currentView);
+ if(currentView==='automata'&&view!==currentView)previous.contentWindow.stopAutomataPath?.();
  const position=previous.contentDocument?.querySelector('body > .mixing-switch')?.getBoundingClientRect();
  currentView=view;
  for(const name of mixerViews)document.getElementById(name).hidden=name!==view;
@@ -24,14 +25,15 @@ function showView(view,moveFocus=false){
  loadView(next);
  next.contentWindow.renderSharedState?.();
  if(position)window.sharedSwitchY=position.top+position.height/2;
+ const nextSwitch=next.contentDocument?.querySelector('body > .mixing-switch');
+ if(nextSwitch&&window.sharedSwitchY!=null)nextSwitch.style.top=window.sharedSwitchY+'px';
  if(moveFocus){
   next.contentWindow.focus();
   next.contentDocument?.querySelector('body > .mixing-switch')?.focus({preventScroll:true});
  }
 }
 window.switchMixer=function(){
- if(currentView==='automata')return;
- showView(currentView==='linear'?'triangle':'linear',true);
+ showView(currentView==='linear'?'automata':'linear',true);
  history.replaceState(null,'','#'+currentView);
 };
 window.addEventListener('hashchange',()=>showView(viewFromHash()));
@@ -39,10 +41,10 @@ for(const frame of document.querySelectorAll('iframe'))frame.addEventListener('l
  frame.contentWindow.renderSharedState?.();
  if(frame.id===currentView&&frame.contentDocument?.getElementById('title'))document.getElementById('loading')?.remove();
 });
-// Load the saved input gains before exposing controls; the test view is loaded only when used.
+// Load saved input gains before exposing controls. Keep the legacy triangle available by URL only.
 window.soundMixer.ready.then(()=>{
  controlsReady=true;
- const initialViews=currentView==='automata'?['automata']:['linear','triangle'];
+ const initialViews=[currentView];
  for(const name of initialViews)loadView(document.getElementById(name));
 });
 </script></body></html>

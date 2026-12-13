@@ -47,6 +47,7 @@
  function stopMotion(){
   running=false;cancelAnimationFrame(request);lastTime=null;updateButton();
  }
+ window.stopAutomataPath=stopMotion;
  function tick(now){
   if(!running)return;
   if(lastTime!==null)phase+=(now-lastTime)/(config.secondsPerTrace*1000);

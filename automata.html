@@ -202,11 +202,18 @@
     .mixer-stage .stream-action { display:none; }
     .outage-notice { position:relative; z-index:2; margin:10px 28px 0; text-align:right; color:white; font-size:12px; line-height:1.5; text-shadow:0 1px 3px #000,0 0 8px #000; }
     .outage-notice:empty { display:none; }
+
+    .mixing-switch { position:fixed; right:98px; top:50%; transform:translateY(-50%); z-index:20; display:inline-flex; align-items:center; justify-content:center; min-height:60px; padding:16px 22px; border:1px solid rgba(255,255,255,.85); border-radius:10px; background:rgba(25,45,41,.72); color:white; font-size:18px; font-weight:600; text-decoration:none; text-shadow:0 1px 3px #000; box-shadow:0 4px 12px rgba(0,0,0,.3); }
+    .mixing-switch:hover { background:rgba(65,85,55,.9); }
+    .mixing-switch:focus-visible { outline:3px solid #d1eb70; outline-offset:3px; }
+    @media(max-width:720px) { .mixing-switch { right:18px; min-height:52px; padding:12px 16px; font-size:15px; } }
+  
   </style>
   <link rel="stylesheet" href="mobile.css?v=1">
   <link rel="stylesheet" href="automata-controls.css?v=compact-20261210">
 </head>
 <body>
+  <a class="mixing-switch" href="#linear">Linear Mixing</a>
   <aside id="outage-notice" class="outage-notice" aria-live="polite" aria-label="Satellite outage notices"></aside>
   <!-- Embedded photos: A forest, B satellite photo; shared offline image, C garden. -->
   <div class="landscapes" aria-hidden="true">
@@ -335,6 +342,9 @@
     updateFullscreenButton();
 
 
+    const mixingSwitch = document.querySelector('.mixing-switch');
+    mixingSwitch.addEventListener('click',e=>{e.preventDefault();parent.switchMixer();});
+    if(parent.sharedSwitchY!=null)mixingSwitch.style.top=parent.sharedSwitchY+'px';
     const shared = parent.soundMixer;
     const buttons = [...document.querySelectorAll('.stream')];
     const players = new Map(buttons.map((button,i)=>[button,shared.players[i]]));
@@ -536,6 +546,6 @@
 
   </script>
 <script src="automata-path.js?v=3petal"></script>
-<script src="automata-controls.js?v=independent-audio"></script>
+<script src="automata-controls.js?v=shared-nav-20261213"></script>
 </body>
 </html>
