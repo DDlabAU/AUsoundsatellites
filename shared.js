@@ -15,6 +15,39 @@
  probe.volume=.5;
  const needsGain=isIOS || Math.abs(probe.volume-.5)>.01 || new URLSearchParams(location.search).get('audio')==='pcm';
  probe.volume=1;
+ // An unmuted media element containing digital silence keeps iOS in its
+ // media-playback category. Web Audio alone can still obey the silent switch.
+ // It never carries a satellite: those stay in the gain-controlled PCM graph.
+ let iosPlaybackAudio=null, iosPlaybackPending=false, iosPlaybackAttempt=0;
+ function keepIOSPlayback(){
+  if(!isIOS || !players.some(p=>p.active))return;
+  try{
+   if(!iosPlaybackAudio){
+    iosPlaybackAudio=document.createElement('audio');
+    iosPlaybackAudio.id='ios-playback-session';
+    iosPlaybackAudio.preload='none';iosPlaybackAudio.loop=true;
+    iosPlaybackAudio.muted=false;iosPlaybackAudio.volume=1;
+    iosPlaybackAudio.setAttribute('playsinline','');
+    iosPlaybackAudio.setAttribute('aria-hidden','true');
+    iosPlaybackAudio.hidden=true;
+    iosPlaybackAudio.src='ios-playback-silence.wav';
+    document.body.appendChild(iosPlaybackAudio);
+   }
+   if(iosPlaybackPending || !iosPlaybackAudio.paused)return;
+   const attempt=++iosPlaybackAttempt;
+   iosPlaybackPending=true;
+   // Start synchronously in the same tap as Start mix / the satellite button.
+   Promise.resolve(iosPlaybackAudio.play()).then(()=>{
+    if(attempt!==iosPlaybackAttempt)return;
+    iosPlaybackPending=false;
+    if(!players.some(p=>p.active))iosPlaybackAudio.pause();
+   },()=>{if(attempt===iosPlaybackAttempt)iosPlaybackPending=false;});
+  }catch{iosPlaybackPending=false;}
+ }
+ function stopIOSPlayback(){
+  if(!iosPlaybackAudio)return;
+  ++iosPlaybackAttempt;iosPlaybackPending=false;iosPlaybackAudio.pause();
+ }
  let audioContext=null;
  let settingsReady=!window.inputLevels;
  const levelsReady=window.inputLevels?.ready.then(result=>{
@@ -54,13 +87,14 @@
    p.audio.volume=output;
   }
  }
- function stop(i){const p=players[i];p.active=false;p.state='stopped';p.generation++;p.pcm?.stop();p.pcm=null;p.audio.pause();p.audio.removeAttribute('src');p.audio.load();notify();}
+ function stop(i){const p=players[i];p.active=false;p.state='stopped';p.generation++;p.pcm?.stop();p.pcm=null;p.audio.pause();p.audio.removeAttribute('src');p.audio.load();if(!players.some(p=>p.active))stopIOSPlayback();notify();}
  function start(i){
   const p=players[i];if(p.active||!settingsReady)return;
   try{prepareAudio();}catch{p.state='unavailable';notify();return;}
   const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;notify();
   if(needsGain){
    if(!audioContext||!window.SatellitePCMStream){stop(i);return;}
+   keepIOSPlayback();
    p.pcm=new window.SatellitePCMStream(audioContext,p.gain,p.url,
     ()=>{if(p.active&&p.generation===generation){p.state='playing';notify();}},
     ()=>{if(p.active&&p.generation===generation)stop(i);});
@@ -89,7 +123,9 @@
    notify();
   }
  };
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audioContext&&players.some(p=>p.active))prepareAudio();});
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&audioContext&&players.some(p=>p.active)){prepareAudio();keepIOSPlayback();}
+ });
  players.forEach((p,i)=>{
   p.audio.addEventListener('playing',()=>{if(p.active){p.state='playing';notify();}});
   p.audio.addEventListener('waiting',()=>{if(p.active){p.state='buffering';notify();}});
