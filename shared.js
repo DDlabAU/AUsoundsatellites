@@ -4,7 +4,7 @@
  const notify=()=>{document.querySelectorAll('iframe').forEach(f=>f.contentWindow.renderSharedState?.());window.renderAdminState?.();};
  const players=urls.map((url,i)=>{
   const audio=document.createElement('audio');audio.preload='none';audio.crossOrigin='anonymous';audio.setAttribute('playsinline','');audio.id='shared-audio-'+i;document.body.appendChild(audio);
-  return {audio,url,volume:1,inputGain:1,gain:null,source:null,active:false,generation:0,state:'stopped'};
+  return {audio,url,volume:1,inputGain:1,localGain:1,gain:null,source:null,active:false,generation:0,state:'stopped'};
  });
  // iOS may echo a volume assignment synchronously, then revert it in a queued
  // task. A write/read probe alone cannot establish audible volume support.
@@ -66,7 +66,7 @@
     audioContext=new AudioContextClass();
     players.forEach(p=>{
      p.gain=audioContext.createGain();
-     p.gain.gain.value=p.volume*p.inputGain;
+     p.gain.gain.value=p.inputGain*p.localGain*p.volume;
      p.gain.connect(audioContext.destination);
     });
    }
@@ -77,7 +77,9 @@
  function applyVolume(p,value){
   if(!Number.isFinite(value))return;
   p.volume=Math.max(0,Math.min(1,value));
-  const output=p.volume*p.inputGain;
+  // Signal order: global calibration → local trim → listener fader.
+  const calibrated=p.inputGain*p.localGain;
+  const output=calibrated*p.volume;
   if(p.gain){
    const param=p.gain.gain, now=audioContext.currentTime;
    param.cancelScheduledValues(now);
@@ -100,7 +102,7 @@
     ()=>{if(p.active&&p.generation===generation)stop(i);});
    p.pcm.play();
   }else{
-   p.audio.volume=p.volume*p.inputGain;p.audio.src=p.url;p.audio.load();
+   p.audio.volume=p.inputGain*p.localGain*p.volume;p.audio.src=p.url;p.audio.load();
    p.audio.play().catch(()=>{if(p.active&&p.generation===generation)stop(i);});
   }
  }
@@ -110,6 +112,11 @@
   setInputGains(values){
    if(!Array.isArray(values)||values.length!==3||values.some(v=>!Number.isFinite(v)||v<0||v>1))return false;
    players.forEach((p,i)=>{p.inputGain=values[i];applyVolume(p,p.volume);});notify();return true;
+  },
+  // Temporary local trim only; no storage, autoplay or listener-fader changes.
+  setLocalGains(values){
+   if(!Array.isArray(values)||values.length!==3||values.some(v=>!Number.isFinite(v)||v<0||v>1))return false;
+   players.forEach((p,i)=>{p.localGain=values[i];applyVolume(p,p.volume);});return true;
   },
   toggle(i){players[i].active?stop(i):start(i);},stop,
   stopAll(){players.forEach((p,i)=>{if(p.active)stop(i);});},
