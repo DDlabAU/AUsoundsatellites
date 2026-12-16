@@ -48,7 +48,7 @@
   if(!iosPlaybackAudio)return;
   ++iosPlaybackAttempt;iosPlaybackPending=false;iosPlaybackAudio.pause();
  }
- let audioContext=null;
+ let audioContext=null, highFrequencyStage=null;
  let settingsReady=!window.inputLevels;
  const levelsReady=window.inputLevels?.ready.then(result=>{
   players.forEach((p,i)=>{p.inputGain=result.settings.gains[['a','b','c'][i]]/100;});
@@ -57,7 +57,7 @@
   notify();
  });
  function prepareAudio() {
-  if(!needsGain)return;
+  if(!needsGain&&!audioContext)return;
   // Treat the streams as media playback, not ambient Web Audio (iPhone silent mode).
   if(isIOS){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}}
   if(!audioContext){
@@ -73,6 +73,44 @@
   }
   // Called directly during a tap, so Safari can unlock the audio context.
   if(audioContext && audioContext.state!=='running') audioContext.resume().catch(()=>{});
+ }
+ // Attach only when attenuation is requested; default desktop playback stays native.
+ function setHighFrequency(hz){
+  if(hz!==null&&(!Number.isFinite(hz)||hz<200||hz>20000))return false;
+  if(hz===null&&!highFrequencyStage){mixer.highFrequencyCutoff=null;return true;}
+  try{
+   if(!highFrequencyStage){
+    if(needsGain)prepareAudio();
+    else if(!audioContext){
+     const Context=window.AudioContext||window.webkitAudioContext;
+     audioContext=new Context();
+    }
+    highFrequencyStage=new window.SharedLowPass(audioContext);
+   }
+   players.forEach(p=>{
+    if(p.filterConnected)return;
+    if(needsGain){
+     p.gain.disconnect(audioContext.destination);
+     p.gain.connect(highFrequencyStage.input);
+    }else{
+     // A media element can have only one source node, even after stop/restart.
+     p.source=p.source||audioContext.createMediaElementSource(p.audio);
+     p.source.connect(highFrequencyStage.input);
+    }
+    p.filterConnected=true;
+   });
+   prepareAudio();
+   highFrequencyStage.setCutoff(hz);
+   mixer.highFrequencyCutoff=hz;
+   window.dispatchEvent(new Event('highfrequencychange'));
+   return true;
+  }catch(error){
+   // Any already-routed streams remain audible through the stage's dry path.
+   highFrequencyStage?.setCutoff(null);
+   mixer.highFrequencyCutoff=null;
+   console.warn('High frequency attenuation unavailable',error);
+   return false;
+  }
  }
  function applyVolume(p,value){
   if(!Number.isFinite(value))return;
@@ -107,6 +145,7 @@
   }
  }
  const mixer=window.soundMixer={players,lastSelected:0,
+  highFrequencyCutoff:null,setHighFrequency,
   ready:levelsReady||Promise.resolve(),
   // Admin preview only: never changes listener faders or writes shared settings.
   setInputGains(values){
