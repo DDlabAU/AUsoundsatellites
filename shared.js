@@ -15,6 +15,12 @@
  probe.volume=.5;
  const needsGain=isIOS || Math.abs(probe.volume-.5)>.01 || new URLSearchParams(location.search).get('audio')==='pcm';
  probe.volume=1;
+ // Safari may play a live stream outside its MediaElementAudioSource graph.
+ // Keep its native default, but use decoded PCM once filtering is requested.
+ const isDesktopSafari=!isIOS && /Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform) &&
+  /AppleWebKit/.test(navigator.userAgent) && /Safari/.test(navigator.userAgent) &&
+  !/Chrome|Chromium|Edg|OPR|Firefox/.test(navigator.userAgent);
+ let usePCM=needsGain;
  // An unmuted media element containing digital silence keeps iOS in its
  // media-playback category. Web Audio alone can still obey the silent switch.
  // It never carries a satellite: those stay in the gain-controlled PCM graph.
@@ -57,20 +63,22 @@
   notify();
  });
  function prepareAudio() {
-  if(!needsGain&&!audioContext)return;
+  if(!usePCM&&!audioContext)return;
   // Treat the streams as media playback, not ambient Web Audio (iPhone silent mode).
   if(isIOS){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}}
   if(!audioContext){
    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
    if(AudioContextClass){
     audioContext=new AudioContextClass();
-    players.forEach(p=>{
-     p.gain=audioContext.createGain();
-     p.gain.gain.value=p.inputGain*p.localGain*p.volume;
-     p.gain.connect(audioContext.destination);
-    });
+
    }
   }
+  if(usePCM&&audioContext)players.forEach(p=>{
+   if(p.gain)return;
+   p.gain=audioContext.createGain();
+   p.gain.gain.value=p.inputGain*p.localGain*p.volume;
+   p.gain.connect(audioContext.destination);
+  });
   // Called directly during a tap, so Safari can unlock the audio context.
   if(audioContext && audioContext.state!=='running') audioContext.resume().catch(()=>{});
  }
@@ -78,9 +86,16 @@
  function setHighFrequency(hz){
   if(hz!==null&&(!Number.isFinite(hz)||hz<200||hz>20000))return false;
   if(hz===null&&!highFrequencyStage){mixer.highFrequencyCutoff=null;return true;}
+  const switchToPCM=isDesktopSafari&&!usePCM;
+  const activeBefore=players.map((p,i)=>p.active?i:-1).filter(i=>i>=0);
   try{
+   if(switchToPCM){
+    if(!window.SatellitePCMStream)throw new Error('PCM decoder unavailable');
+    usePCM=true;
+    prepareAudio();
+   }
    if(!highFrequencyStage){
-    if(needsGain)prepareAudio();
+    if(usePCM)prepareAudio();
     else if(!audioContext){
      const Context=window.AudioContext||window.webkitAudioContext;
      audioContext=new Context();
@@ -89,7 +104,7 @@
    }
    players.forEach(p=>{
     if(p.filterConnected)return;
-    if(needsGain){
+    if(usePCM){
      p.gain.disconnect(audioContext.destination);
      p.gain.connect(highFrequencyStage.input);
     }else{
@@ -102,11 +117,21 @@
    prepareAudio();
    highFrequencyStage.setCutoff(hz);
    mixer.highFrequencyCutoff=hz;
+   if(switchToPCM){
+    // Stop the native elements before starting decoded streams: never double-play.
+    // Only restart satellites that the listener already had switched on.
+    activeBefore.forEach(stop);
+    activeBefore.forEach(start);
+   }
    window.dispatchEvent(new Event('highfrequencychange'));
    return true;
   }catch(error){
    // Any already-routed streams remain audible through the stage's dry path.
    highFrequencyStage?.setCutoff(null);
+   if(switchToPCM){
+    usePCM=false;
+    players.forEach(p=>{p.gain?.disconnect();p.gain=null;p.filterConnected=false;});
+   }
    mixer.highFrequencyCutoff=null;
    console.warn('High frequency attenuation unavailable',error);
    return false;
@@ -123,7 +148,7 @@
    param.cancelScheduledValues(now);
    param.setValueAtTime(param.value,now);
    param.linearRampToValueAtTime(output,now+.02);
-  }else if(!needsGain){
+  }else if(!usePCM){
    p.audio.volume=output;
   }
  }
@@ -132,7 +157,7 @@
   const p=players[i];if(p.active||!settingsReady)return;
   try{prepareAudio();}catch{p.state='unavailable';notify();return;}
   const generation=++p.generation;p.active=true;p.state='connecting';mixer.lastSelected=i;notify();
-  if(needsGain){
+  if(usePCM){
    if(!audioContext||!window.SatellitePCMStream){stop(i);return;}
    keepIOSPlayback();
    p.pcm=new window.SatellitePCMStream(audioContext,p.gain,p.url,
