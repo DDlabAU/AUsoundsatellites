@@ -6,7 +6,7 @@
  const control=document.createElement('div');control.className='hf-access';
  control.innerHTML='<span id="hf-caption">Click to access High Frequency Attenuation</span><button type="button" class="hf-open" aria-describedby="hf-caption" aria-expanded="false" aria-controls="hf-panel">Adjust · Off</button>';
  if(isAutomata)document.querySelector('main > .description').after(control);
- else document.querySelector('.header-actions').append(control);
+ else document.querySelector('main > .intro').after(control);
  const panel=document.createElement('section');
  panel.id='hf-panel';panel.className='hf-panel';panel.hidden=true;
  panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','hf-title');
