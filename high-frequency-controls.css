@@ -2,7 +2,7 @@
 .hf-open,.hf-close { min-height:44px; padding:10px 18px; border:1px solid rgba(255,255,255,.85); border-radius:10px; background:rgba(25,45,41,.78); color:white; font:600 14px Arial,Helvetica,sans-serif; cursor:pointer; box-shadow:0 4px 12px #0003; }
 .hf-open:hover,.hf-close:hover { background:rgba(65,85,55,.95); }
 .hf-automata main { position:relative; }
-.hf-automata .hf-access { position:absolute; right:0; top:94px; }
+.hf-automata .hf-access { position:absolute; z-index:10; right:0; top:94px; }
 .hf-automata main > .description { padding-right:230px; }
 .hf-panel { position:fixed; z-index:100; box-sizing:border-box; width:340px; max-width:calc(100vw - 24px); padding:20px; border:1px solid rgba(255,255,255,.9); border-radius:14px; background:rgba(25,45,41,.96); color:white; box-shadow:0 10px 35px #0007; font:16px/1.4 Arial,Helvetica,sans-serif; text-shadow:none; }
 .hf-panel[hidden] { display:none; }
