@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Local gains · Aarhus University Sound Satellites</title>
+<link rel="stylesheet" href="../admin.css?v=monitor-20261204">
+<style>
+.intro{max-width:900px;margin-top:30px}.signal-order{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:6px 0;color:#d8edcc;background:#ffffff08}.channel .scale{margin-bottom:0}#mixer-choice-row{margin:0 0 22px}#mixer-choice{font:inherit;background:#233b31;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%;margin-top:8px}#connection-status{min-height:1.5em;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header><p class="brand">Aarhus University Sound Satellites</p><a href="../#linear" target="_blank" rel="noopener">Open mixer ↗</a></header>
+<section class="intro"><p class="eyebrow">This listening station</p><h1>Local gains</h1>
+<p>Adjust the mixer open in this browser. These levels affect only the selected mixer window.</p>
+<p class="signal-order">Global gain → Local gain → Listener’s fader</p>
+<p class="hint">100% leaves the globally set level unchanged. Lower values reduce it before the listener’s faders.</p></section>
+<p id="connection-status" role="status">Looking for a mixer in this browser…</p>
+<div id="mixer-choice-row" hidden><label for="mixer-choice">Mixer window to adjust</label><select id="mixer-choice"></select></div>
+<fieldset id="local-gain-controls" disabled><legend class="sr-only">Local satellite gain levels</legend>
+<div class="channels">
+<section class="channel"><p class="eyebrow">LYDSAT A</p><h2>Satellite No. 1</h2><p class="level"><output for="gain-a" id="value-a">100</output><span>%</span></p><label for="gain-a">Local gain</label><input id="gain-a" aria-label="Local gain for Satellite 1" type="range" min="0" max="100" value="100" step="1"><div class="scale"><span>Silent</span><span>Global level</span></div></section>
+<section class="channel"><p class="eyebrow">LYDSAT B</p><h2>Satellite No. 2</h2><p class="level"><output for="gain-b" id="value-b">100</output><span>%</span></p><label for="gain-b">Local gain</label><input id="gain-b" aria-label="Local gain for Satellite 2" type="range" min="0" max="100" value="100" step="1"><div class="scale"><span>Silent</span><span>Global level</span></div></section>
+<section class="channel"><p class="eyebrow">LYDSAT C</p><h2>Satellite No. 3</h2><p class="level"><output for="gain-c" id="value-c">100</output><span>%</span></p><label for="gain-c">Local gain</label><input id="gain-c" aria-label="Local gain for Satellite 3" type="range" min="0" max="100" value="100" step="1"><div class="scale"><span>Silent</span><span>Global level</span></div></section>
+</div>
+<div class="actions"><button id="reset-local" type="button">Reset local gains to 100%</button></div>
+</fieldset>
+<footer><p>Keep the mixer open in another tab in the same browser. You can close this page after adjusting the levels.</p><p>Levels are temporary: reloading or closing the mixer clears them. Switching between Linear and Automata Mixing keeps them.</p><p>This page is unlisted. Local adjustments do not change the global gains or other visitors’ levels.</p></footer>
+</main>
+<script src="../local-gain-controls.js?v=1"></script>
+</body></html>
